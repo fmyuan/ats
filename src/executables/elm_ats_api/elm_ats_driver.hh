@@ -71,6 +71,11 @@ class ELM_ATSDriver : public Driver {
   int checkField_(const Key& key, const Tag& tag, bool on_surface,
                   double lower, double upper, std::ostream& os);
 
+  // Per-inner-step validity check: returns true iff every column's ELM water
+  // mass-balance error is within elm_mb_tol_.  Wired into the TimeAdvancer so
+  // an ATS step is only accepted when it satisfies ELM's balance constraint.
+  bool checkELMWaterBalance_(double t_old, double t_new);
+
  private:
   Teuchos::RCP<Teuchos::ParameterList> elm_plist_;
 
@@ -101,6 +106,16 @@ class ELM_ATSDriver : public Driver {
   Key col_trans_key_;
   Key col_baseflow_key_;
   Key col_runoff_key_;
+
+  // raw (instantaneous) surface flux keys, needed for the per-step ELM water
+  // balance check (the *_key_ above point at the step-integrated evaluators)
+  Key evap_raw_key_;
+  Key trans_raw_key_;
+  Key baseflow_raw_key_;
+  Key runoff_raw_key_;
+
+  // ELM water mass-balance step gate: tolerance [mm]; <= 0 disables the check
+  double elm_mb_tol_;
 
   Key surf_mol_dens_key_;
   Key mol_dens_key_;
