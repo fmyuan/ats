@@ -71,11 +71,11 @@ class ELM_ATSDriver : public Driver {
   int checkField_(const Key& key, const Tag& tag, bool on_surface,
                   double lower, double upper, std::ostream& os);
 
-  // Per-inner-step validity check: returns true iff every column's ELM water
-  // mass-balance error is within the inner step's pro-rata share of
-  // elm_mb_tol_.  Wired into the TimeAdvancer so the summed inner-step errors
+  // Per-inner-step validity check: returns the largest ratio of a column's ELM
+  // water mass-balance error to the inner step's pro-rata share of
+  // elm_mb_tol_ (<= 1 accepts the step).  Wired into the TimeAdvancer so the summed inner-step errors
   // over an outer ELM step stay within ELM's balance constraint.
-  bool checkELMWaterBalance_(double t_old, double t_new);
+  double checkELMWaterBalance_(double t_old, double t_new);
 
  private:
   Teuchos::RCP<Teuchos::ParameterList> elm_plist_;
